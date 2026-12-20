@@ -3,7 +3,9 @@
   "solution_module": "FriezeZeta3Solution",
   "theorem_names": [
     "FriezeZeta3.frieze_mst",
+    "FriezeZeta3.frieze_mst_prob",
     "FriezeZeta3.frieze_uniform",
+    "FriezeZeta3.frieze_uniform_prob",
     "FriezeZeta3.zeta_three_eq",
     "FriezeZeta3.mstWeight_one",
     "FriezeZeta3.mstWeight_two"

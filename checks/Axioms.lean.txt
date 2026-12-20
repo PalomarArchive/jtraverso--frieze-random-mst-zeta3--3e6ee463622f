@@ -1,6 +1,8 @@
 import FriezeZeta3Solution
 #print axioms FriezeZeta3.frieze_mst
+#print axioms FriezeZeta3.frieze_mst_prob
 #print axioms FriezeZeta3.frieze_uniform
+#print axioms FriezeZeta3.frieze_uniform_prob
 #print axioms FriezeZeta3.zeta_three_eq
 #print axioms FriezeZeta3.mstWeight_one
 #print axioms FriezeZeta3.mstWeight_two

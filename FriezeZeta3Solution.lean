@@ -20,8 +20,10 @@ The definitions `KEdge`, `treeWeight` and `mstWeight` are those of `FriezeZeta3/
 * `FriezeZeta3/Prob.lean`: probabilities of cylinder events under the product measure, bounds on
   the expected number of components, Tonelli;
 * `FriezeZeta3/Asymp.lean`, `Bounds.lean`, `Main.lean`: the limit `n p → c`, the dominating
-  function, the tail, and dominated convergence; `Corollaries.lean`: the uniform case, `ζ(3)`,
-  sanity checks.
+  function, the tail, and dominated convergence (Theorem (1a));
+* `FriezeZeta3/Second.lean`, `Conc.lean`, `InProb.lean`: variance of the number of small tree
+  components, a Riemann lower sum and Chebyshev's inequality (Theorem (1b));
+* `FriezeZeta3/Corollaries.lean`: the uniform case, `ζ(3)`, sanity checks.
 -/
 
 @[expose] public section
@@ -41,6 +43,16 @@ theorem frieze_mst (ν : Measure ℝ) [IsProbabilityMeasure ν] (hnonneg : ν (S
         (𝓝 ((∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3) / D)) :=
   frieze_mst_main hnonneg hmean D hD hF
 
+/-- **Frieze (1985), Theorem (1b).** Under the same hypotheses, the minimum spanning tree weight
+converges in probability to `ζ(3)/D`: for every `ε > 0`, `P(|L_n - ζ(3)/D| > ε) → 0`. (The paper
+assumes in addition a finite variance; it is not needed here.) -/
+theorem frieze_mst_prob (ν : Measure ℝ) [IsProbabilityMeasure ν] (hnonneg : ν (Set.Iio 0) = 0)
+    (hmean : Integrable (fun x : ℝ => x) ν) (D : ℝ) (hD : 0 < D)
+    (hF : Tendsto (fun x : ℝ => ν.real (Set.Iic x) / x) (𝓝[>] 0) (𝓝 D)) (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n => (Measure.pi fun _ : KEdge n => ν)
+      {w | ε < |mstWeight n w - (∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3) / D|}) atTop (𝓝 0) :=
+  frieze_mst_prob_main hnonneg hmean D hD hF ε hε
+
 /-- **Frieze (1985), uniform case.** With i.i.d. uniform `[0, 1]` edge weights, the expected
 weight of the minimum spanning tree of `K_n` tends to `ζ(3) = ∑_{k ≥ 1} 1/k³`. -/
 theorem frieze_uniform :
@@ -50,6 +62,13 @@ theorem frieze_uniform :
         ∂(Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))) atTop
         (𝓝 (∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3)) :=
   frieze_uniform_main
+
+/-- **Frieze (1985), uniform case, convergence in probability.** With i.i.d. uniform `[0, 1]`
+edge weights, `P(|L_n - ζ(3)| > ε) → 0` for every `ε > 0`. -/
+theorem frieze_uniform_prob (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n => (Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))
+      {w | ε < |mstWeight n w - ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3|}) atTop (𝓝 0) :=
+  frieze_uniform_prob_main ε hε
 
 /-- The limit constant: `∑_{k ≥ 1} 1/k³ = ζ(3)` (Mathlib's `riemannZeta`). -/
 theorem zeta_three_eq : riemannZeta 3 = ((∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3 : ℝ) : ℂ) :=

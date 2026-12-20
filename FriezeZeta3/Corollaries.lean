@@ -5,12 +5,13 @@ Authors: Juan Pablo Traverso Gianini
 -/
 module
 
-public import FriezeZeta3.Main
+public import FriezeZeta3.InProb
 
 /-!
 # Corollaries and sanity checks
 
-* `frieze_uniform_main`: the uniform `[0, 1]` case, `E[MST] → ζ(3)`.
+* `frieze_uniform_main`, `frieze_uniform_prob_main`: the uniform `[0, 1]` case, `E[MST] → ζ(3)`
+  and `MST → ζ(3)` in probability.
 * `riemannZeta_three_eq`: `∑ 1/k³` is Mathlib's `riemannZeta 3`.
 * `mstWeight_one_eq`, `mstWeight_two_eq`: `K_1` and `K_2`.
 -/
@@ -65,21 +66,15 @@ theorem uniform_isProbabilityMeasure :
     IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
   ⟨by simp [Real.volume_Icc]⟩
 
-/-- **Frieze's theorem, uniform case**: `E[MST] → ζ(3)` for i.i.d. uniform `[0, 1]` weights. -/
-theorem frieze_uniform_main :
-    (∀ n, Integrable (mstWeight n)
-        (Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))) ∧
-      Tendsto (fun n => ∫ w, mstWeight n w
-        ∂(Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))) atTop
-        (𝓝 (∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3)) := by
-  have := uniform_isProbabilityMeasure
-  have h0 : volume.restrict (Set.Icc (0 : ℝ) 1) (Set.Iio 0) = 0 := by
-    rw [Measure.restrict_apply measurableSet_Iio]
-    refine measure_mono_null (fun x hx => ?_) (measure_empty (μ := volume))
-    exact absurd hx.2.1 (not_le.2 hx.1)
-  have hmean : Integrable (fun x : ℝ => x) (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
-    continuous_id.integrableOn_Icc
-  have hF : Tendsto (fun x : ℝ => (volume.restrict (Set.Icc (0 : ℝ) 1)).real (Set.Iic x) / x)
+theorem uniform_nonneg : volume.restrict (Set.Icc (0 : ℝ) 1) (Set.Iio 0) = 0 := by
+  rw [Measure.restrict_apply measurableSet_Iio]
+  refine measure_mono_null (fun x hx => ?_) (measure_empty (μ := volume))
+  exact absurd hx.2.1 (not_le.2 hx.1)
+
+theorem uniform_mean : Integrable (fun x : ℝ => x) (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+  continuous_id.integrableOn_Icc
+
+theorem uniform_cdf : Tendsto (fun x : ℝ => (volume.restrict (Set.Icc (0 : ℝ) 1)).real (Set.Iic x) / x)
       (𝓝[>] 0) (𝓝 1) := by
     refine tendsto_const_nhds.congr' ?_
     have : Set.Ioo (0 : ℝ) 1 ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (by norm_num)
@@ -92,7 +87,24 @@ theorem frieze_uniform_main :
       · rintro ⟨h1, h2, -⟩; exact ⟨h2, h1⟩
       · rintro ⟨h1, h2⟩; exact ⟨h2, h1, by linarith [hx.2]⟩
     rw [this, Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal hx.1.le, div_self hx.1.ne']
-  have := frieze_mst_main h0 hmean 1 one_pos hF
+
+/-- **Frieze's theorem, uniform case**: `E[MST] → ζ(3)` for i.i.d. uniform `[0, 1]` weights. -/
+theorem frieze_uniform_main :
+    (∀ n, Integrable (mstWeight n)
+        (Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))) ∧
+      Tendsto (fun n => ∫ w, mstWeight n w
+        ∂(Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))) atTop
+        (𝓝 (∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3)) := by
+  have := uniform_isProbabilityMeasure
+  have := frieze_mst_main uniform_nonneg uniform_mean 1 one_pos uniform_cdf
+  simpa using this
+
+/-- **Frieze's theorem (1b), uniform case**: `MST → ζ(3)` in probability. -/
+theorem frieze_uniform_prob_main (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n => (Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))
+      {w | ε < |mstWeight n w - ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3|}) atTop (𝓝 0) := by
+  have := uniform_isProbabilityMeasure
+  have := frieze_mst_prob_main uniform_nonneg uniform_mean 1 one_pos uniform_cdf ε hε
   simpa using this
 
 end FriezeZeta3

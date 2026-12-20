@@ -20,7 +20,10 @@ right derivative `D` at `0` and `F(0) = 0`). Let `L_n` be the weight of a minimu
 
 * `frieze_mst`: for every `n`, `L_n` is integrable, and `E[L_n] → ζ(3)/D`, where
   `ζ(3) = ∑_{k ≥ 1} 1/k³` (Frieze's Theorem, part (1a)).
-* `frieze_uniform`: the uniform `[0, 1]` case, `E[L_n] → ζ(3)`.
+* `frieze_mst_prob`: under the same hypotheses, `L_n → ζ(3)/D` in probability (Frieze's
+  Theorem, part (1b); the paper's extra finite-variance hypothesis is not needed).
+* `frieze_uniform`, `frieze_uniform_prob`: the uniform `[0, 1]` case, `E[L_n] → ζ(3)` and
+  `L_n → ζ(3)` in probability.
 * `zeta_three_eq`: the series `∑_{k ≥ 1} 1/k³` used above is Mathlib's `riemannZeta 3`.
 * `mstWeight_one`, `mstWeight_two`: sanity checks of the definition (`K_1` has minimum spanning
   tree weight `0`; `K_2` has a single edge, whose weight is the minimum).
@@ -65,6 +68,16 @@ theorem frieze_mst (ν : Measure ℝ) [IsProbabilityMeasure ν] (hnonneg : ν (S
         (𝓝 ((∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3) / D)) := by
   sorry
 
+/-- **Frieze (1985), Theorem (1b).** Under the same hypotheses, the minimum spanning tree weight
+converges in probability to `ζ(3)/D`: for every `ε > 0`, `P(|L_n - ζ(3)/D| > ε) → 0`. (The paper
+assumes in addition a finite variance; it is not needed here.) -/
+theorem frieze_mst_prob (ν : Measure ℝ) [IsProbabilityMeasure ν] (hnonneg : ν (Set.Iio 0) = 0)
+    (hmean : Integrable (fun x : ℝ => x) ν) (D : ℝ) (hD : 0 < D)
+    (hF : Tendsto (fun x : ℝ => ν.real (Set.Iic x) / x) (𝓝[>] 0) (𝓝 D)) (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n => (Measure.pi fun _ : KEdge n => ν)
+      {w | ε < |mstWeight n w - (∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3) / D|}) atTop (𝓝 0) := by
+  sorry
+
 /-- **Frieze (1985), uniform case.** With i.i.d. uniform `[0, 1]` edge weights, the expected
 weight of the minimum spanning tree of `K_n` tends to `ζ(3) = ∑_{k ≥ 1} 1/k³`. -/
 theorem frieze_uniform :
@@ -73,6 +86,13 @@ theorem frieze_uniform :
       Tendsto (fun n => ∫ w, mstWeight n w
         ∂(Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))) atTop
         (𝓝 (∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3)) := by
+  sorry
+
+/-- **Frieze (1985), uniform case, convergence in probability.** With i.i.d. uniform `[0, 1]`
+edge weights, `P(|L_n - ζ(3)| > ε) → 0` for every `ε > 0`. -/
+theorem frieze_uniform_prob (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n => (Measure.pi fun _ : KEdge n => volume.restrict (Set.Icc (0 : ℝ) 1))
+      {w | ε < |mstWeight n w - ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3|}) atTop (𝓝 0) := by
   sorry
 
 /-- The limit constant: `∑_{k ≥ 1} 1/k³ = ζ(3)` (Mathlib's `riemannZeta`). -/
