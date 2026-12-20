@@ -1,0 +1,6 @@
+.lake/
+*.log
+*.out
+*.norm
+papers/
+.tmp/

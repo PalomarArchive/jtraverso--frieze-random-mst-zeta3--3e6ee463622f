@@ -1,0 +1,10 @@
+import FriezeZeta3Solution
+set_option pp.all true
+#print FriezeZeta3.KEdge
+#print FriezeZeta3.treeWeight
+#print FriezeZeta3.mstWeight
+#check @FriezeZeta3.frieze_mst
+#check @FriezeZeta3.frieze_uniform
+#check @FriezeZeta3.zeta_three_eq
+#check @FriezeZeta3.mstWeight_one
+#check @FriezeZeta3.mstWeight_two

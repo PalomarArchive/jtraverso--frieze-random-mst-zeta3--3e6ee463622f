@@ -1,0 +1,29 @@
+name = "frieze_zeta3"
+version = "0.1.0"
+defaultTargets = ["FriezeZeta3", "FriezeZeta3Challenge", "FriezeZeta3Solution"]
+requiresModuleSystem = true
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0-rc3"
+
+[[require]]
+name = "matrix_tree"
+git = "https://github.com/jtraverso/matrix-tree"
+rev = "aeab0f267c523dd3cac9a287b589f65a99d20d01"
+
+[[lean_lib]]
+name = "FriezeZeta3"
+globs = ["FriezeZeta3.+"]
+
+[[lean_lib]]
+name = "FriezeZeta3Challenge"
+roots = ["FriezeZeta3Challenge"]
+
+[[lean_lib]]
+name = "FriezeZeta3Solution"
+roots = ["FriezeZeta3Solution"]
